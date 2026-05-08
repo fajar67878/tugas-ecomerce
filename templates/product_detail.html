@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - TokoBest{% endblock %}
+{% block extra_head %}
+<style>
+.breadcrumb{display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--muted);margin-bottom:2rem}
+.breadcrumb a{color:var(--muted);text-decoration:none}
+.breadcrumb a:hover{color:var(--accent)}
+.product-layout{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+@media(max-width:768px){.product-layout{grid-template-columns:1fr}}
+.product-image-big{background:{{ product.color }}15;border-radius:20px;height:380px;display:flex;align-items:center;justify-content:center;font-size:9rem;border:2px solid {{ product.color }}30;position:relative}
+.product-image-big::after{content:'';position:absolute;bottom:20px;right:20px;width:60px;height:60px;background:{{ product.color }}20;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(1.3);opacity:0.1}}
+.product-info{padding:0.5rem 0}
+.product-info .category{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:{{ product.color }};margin-bottom:0.7rem}
+.product-info h1{font-size:1.9rem;font-weight:800;line-height:1.25;margin-bottom:1rem}
+.rating-row{display:flex;align-items:center;gap:12px;margin-bottom:1.2rem}
+.stars-big{color:#FFB800;font-size:1.1rem}
+.review-count{color:var(--muted);font-size:0.9rem}
+.price-row{font-size:2rem;font-weight:800;color:var(--accent);margin-bottom:0.5rem}
+.price-original{font-size:1rem;color:var(--muted);text-decoration:line-through;margin-bottom:1.5rem}
+.specs-table{width:100%;border-collapse:collapse;margin:1.5rem 0}
+.specs-table td{padding:10px 14px;font-size:0.9rem;border-bottom:1px solid var(--gray)}
+.specs-table td:first-child{color:var(--muted);font-weight:500;width:40%;background:var(--gray);border-radius:6px 0 0 6px}
+.specs-table td:last-child{font-weight:600}
+.stock-info{display:flex;align-items:center;gap:8px;margin-bottom:1.5rem;font-size:0.9rem}
+.stock-dot{width:8px;height:8px;border-radius:50%;background:#10B981}
+.qty-ctrl{display:flex;align-items:center;gap:0.8rem;margin-bottom:1.5rem}
+.qty-ctrl label{font-weight:600;font-size:0.9rem}
+.qty-btns{display:flex;align-items:center;gap:0;border:2px solid var(--gray);border-radius:10px;overflow:hidden}
+.qty-btns button{width:40px;height:40px;border:none;background:var(--gray);cursor:pointer;font-size:1.1rem;font-weight:700;transition:all 0.2s}
+.qty-btns button:hover{background:#e2e8f0}
+.qty-btns input{width:50px;text-align:center;border:none;border-left:2px solid var(--gray);border-right:2px solid var(--gray);height:40px;font-family:inherit;font-weight:700;font-size:1rem;outline:none}
+.action-row{display:flex;gap:0.8rem}
+.btn-cart-big{flex:2;justify-content:center;padding:14px 24px;font-size:1rem}
+.btn-buy-big{flex:3;justify-content:center;padding:14px 24px;font-size:1rem}
+.guarantee{display:flex;gap:1.5rem;margin-top:1.5rem;flex-wrap:wrap}
+.guarantee-item{display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted)}
+.related-section{margin-top:3rem;padding-top:2rem;border-top:2px solid var(--gray)}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem;margin-top:1.5rem}
+.related-card{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);text-decoration:none;color:var(--text);transition:all 0.3s;border:1.5px solid transparent}
+.related-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.related-img{height:140px;display:flex;align-items:center;justify-content:center;font-size:3.5rem}
+.related-body{padding:1rem}
+.tab-bar{display:flex;gap:0;border-bottom:2px solid var(--gray);margin:2rem 0 1.5rem}
+.tab{padding:10px 20px;cursor:pointer;font-weight:600;font-size:0.9rem;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.2s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.review-item{padding:1.2rem;background:var(--gray);border-radius:12px;margin-bottom:1rem}
+.review-header{display:flex;justify-content:space-between;margin-bottom:0.5rem}
+.reviewer{font-weight:700;font-size:0.9rem}
+.review-date{font-size:0.8rem;color:var(--muted)}
+.review-text{font-size:0.9rem;color:#374151;line-height:1.6}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="breadcrumb">
+    <a href="/">Beranda</a> / <a href="/">{{ product.category }}</a> / <span>{{ product.name }}</span>
+  </div>
+
+  <div class="product-layout">
+    <div>
+      <div class="product-image-big">{{ product.image }}</div>
+    </div>
+    <div class="product-info">
+      <div class="category">{{ product.category }}</div>
+      <h1>{{ product.name }}</h1>
+      <div class="rating-row">
+        <span class="stars-big">★★★★★</span>
+        <span style="font-weight:700">{{ product.rating }}</span>
+        <span class="review-count">· {{ product.reviews }} ulasan</span>
+        <span class="badge badge-success">Terpercaya</span>
+      </div>
+      <div class="price-row">{{ format_price(product.price) }}</div>
+      <div class="price-original">{{ format_price((product.price * 1.15)|int) }}</div>
+      <p style="color:var(--muted);font-size:0.95rem;line-height:1.6;margin-bottom:1.2rem">{{ product.description }}</p>
+      <div class="stock-info">
+        <div class="stock-dot"></div>
+        <span>Stok tersisa: <strong>{{ product.stock }} item</strong></span>
+      </div>
+      <div class="qty-ctrl">
+        <label>Jumlah:</label>
+        <div class="qty-btns">
+          <button onclick="changeQty(-1)">−</button>
+          <input type="number" id="qty" value="1" min="1" max="{{ product.stock }}">
+          <button onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <div class="action-row">
+        <button onclick="addToCartWithQty({{ product.id }})" class="btn btn-outline btn-cart-big">🛒 Keranjang</button>
+        <a href="/cart" onclick="addToCartWithQty({{ product.id }})" class="btn btn-primary btn-buy-big">⚡ Beli Sekarang</a>
+      </div>
+      <div class="guarantee">
+        <div class="guarantee-item">🛡️ Garansi Resmi</div>
+        <div class="guarantee-item">🔄 Retur 7 Hari</div>
+        <div class="guarantee-item">🚚 Gratis Ongkir</div>
+        <div class="guarantee-item">💳 Bayar Aman</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab(this,'spec')">Spesifikasi</div>
+    <div class="tab" onclick="switchTab(this,'review')">Ulasan ({{ product.reviews }})</div>
+    <div class="tab" onclick="switchTab(this,'desc')">Deskripsi</div>
+  </div>
+
+  <div id="spec" class="tab-content active">
+    <table class="specs-table">
+      {% for key, val in product.specs.items() %}
+      <tr><td>{{ key }}</td><td>{{ val }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div id="review" class="tab-content">
+    <div class="review-item">
+      <div class="review-header"><span class="reviewer">Budi S.</span><span class="review-date">2 hari lalu</span></div>
+      <div style="color:#FFB800;margin-bottom:6px">★★★★★</div>
+      <div class="review-text">Produk sangat bagus, sesuai deskripsi. Pengiriman cepat dan packaging aman. Sangat recommended!</div>
+    </div>
+    <div class="review-item">
+      <div class="review-header"><span class="reviewer">Sari W.</span><span class="review-date">5 hari lalu</span></div>
+      <div style="color:#FFB800;margin-bottom:6px">★★★★★</div>
+      <div class="review-text">Kualitas premium, worth it banget harganya. Akan beli lagi untuk hadiah teman.</div>
+    </div>
+    <div class="review-item">
+      <div class="review-header"><span class="reviewer">Reza P.</span><span class="review-date">1 minggu lalu</span></div>
+      <div style="color:#FFB800;margin-bottom:6px">★★★★☆</div>
+      <div class="review-text">Hampir sempurna, hanya perlu lebih banyak pilihan warna. Overall sangat puas!</div>
+    </div>
+  </div>
+
+  <div id="desc" class="tab-content">
+    <p style="line-height:1.8;color:#374151">{{ product.description }}<br><br>
+    Dapatkan pengalaman terbaik dengan produk berkualitas tinggi ini. Kami menjamin keaslian setiap produk yang kami jual dan memberikan garansi resmi dari produsen.</p>
+  </div>
+
+  {% if related %}
+  <div class="related-section">
+    <h3 style="font-size:1.4rem;font-weight:800">Produk Serupa</h3>
+    <div class="related-grid">
+      {% for r in related %}
+      <a href="/product/{{ r.id }}" class="related-card">
+        <div class="related-img" style="background:{{ r.color }}15">{{ r.image }}</div>
+        <div class="related-body">
+          <div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px">{{ r.category }}</div>
+          <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px">{{ r.name }}</div>
+          <div style="color:var(--accent);font-weight:800">{{ format_price(r.price) }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function changeQty(d) {
+  const input = document.getElementById('qty');
+  const val = parseInt(input.value) + d;
+  if (val >= 1 && val <= {{ product.stock }}) input.value = val;
+}
+function addToCartWithQty(pid) {
+  const qty = parseInt(document.getElementById('qty').value);
+  const promises = [];
+  for(let i=0;i<qty;i++) {
+    promises.push(fetch('/api/cart/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:pid})}));
+  }
+  Promise.all(promises).then(responses=>Promise.all(responses.map(r=>r.json()))).then(datas=>{
+    const last = datas[datas.length-1];
+    document.querySelectorAll('.cart-count').forEach(el=>el.textContent=last.cart_count);
+    const t=document.getElementById('toast');
+    t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+  });
+}
+function switchTab(btn, id) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}Lacak Pesanan {{ order_id }} - TokoBest{% endblock %}
+{% block extra_head %}
+<style>
+.track-layout{display:grid;grid-template-columns:1fr 380px;gap:2rem;align-items:start}
+@media(max-width:900px){.track-layout{grid-template-columns:1fr}}
+.track-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.8rem;margin-bottom:1.5rem}
+.order-id-banner{background:linear-gradient(135deg,var(--primary),var(--accent2));color:#fff;border-radius:var(--radius);padding:1.5rem 2rem;margin-bottom:2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:gap:1rem}
+.order-id-banner .oid{font-size:1.6rem;font-weight:800;letter-spacing:2px}
+.order-id-banner .status{background:var(--accent);padding:8px 16px;border-radius:50px;font-weight:700;font-size:0.85rem}
+.map-container{position:relative;background:linear-gradient(160deg,#e8f4e8 0%,#d4e8f4 50%,#e8e4f4 100%);border-radius:16px;height:320px;overflow:hidden;margin-bottom:1.5rem;border:2px solid var(--gray)}
+.map-svg{width:100%;height:100%}
+.map-label{position:absolute;bottom:1rem;left:1rem;background:rgba(255,255,255,0.95);border-radius:10px;padding:8px 14px;font-size:0.8rem;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:11px;top:0;bottom:0;width:2px;background:var(--gray)}
+.timeline-item{position:relative;padding-bottom:1.5rem;opacity:0.5}
+.timeline-item.done{opacity:1}
+.timeline-item.current{opacity:1}
+.timeline-dot{position:absolute;left:-2rem;width:24px;height:24px;border-radius:50%;background:var(--gray);display:flex;align-items:center;justify-content:center;font-size:0.7rem;border:3px solid #fff;box-shadow:0 0 0 2px var(--gray)}
+.timeline-item.done .timeline-dot{background:var(--accent);box-shadow:0 0 0 2px rgba(233,69,96,0.3)}
+.timeline-item.current .timeline-dot{background:var(--accent);box-shadow:0 0 0 4px rgba(233,69,96,0.2);animation:pulse-dot 1.5s infinite}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 4px rgba(233,69,96,0.2)}50%{box-shadow:0 0 0 8px rgba(233,69,96,0.1)}}
+.timeline-content{padding-left:0.5rem}
+.timeline-status{font-weight:700;font-size:0.95rem;margin-bottom:2px}
+.timeline-desc{font-size:0.82rem;color:var(--muted);margin-bottom:2px}
+.timeline-time{font-size:0.75rem;color:var(--accent);font-weight:600}
+.info-row{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:1rem}
+.info-box{background:var(--bg);border-radius:10px;padding:1rem}
+.info-box .lbl{font-size:0.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.info-box .val{font-weight:700;font-size:0.9rem}
+.kurir-card{background:var(--white);border:1.5px solid var(--gray);border-radius:12px;padding:1.2rem;display:flex;align-items:center;gap:1rem}
+.kurir-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.live-badge{display:inline-flex;align-items:center;gap:6px;background:#D1FAE5;color:#065F46;padding:4px 10px;border-radius:50px;font-size:0.75rem;font-weight:700;margin-bottom:1rem}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#10B981;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="order-id-banner">
+    <div>
+      <div style="font-size:0.75rem;opacity:0.7;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Nomor Pesanan</div>
+      <div class="oid">{{ order_id }}</div>
+    </div>
+    <div class="status">🚚 Dalam Pengiriman</div>
+  </div>
+
+  <div class="track-layout">
+    <div>
+      <div class="track-card">
+        <div class="live-badge"><div class="live-dot"></div>Live Tracking</div>
+        <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:1.2rem">🗺️ Posisi Paket Sekarang</h2>
+        
+        <div class="map-container" id="map-box">
+          <canvas id="mapCanvas" width="680" height="320" style="width:100%;height:100%"></canvas>
+          <div class="map-label">📍 Dalam perjalanan ke Bandung</div>
+        </div>
+
+        <div class="info-row">
+          {% if order %}
+          <div class="info-box"><div class="lbl">📅 Tanggal Pesan</div><div class="val">{{ order.date[:11] }}</div></div>
+          <div class="info-box"><div class="lbl">🎯 Estimasi Tiba</div><div class="val">{{ order.estimated }}</div></div>
+          {% endif %}
+          <div class="info-box"><div class="lbl">📦 Status</div><div class="val" style="color:var(--accent)">Dalam Pengiriman</div></div>
+          <div class="info-box"><div class="lbl">🚚 Kurir</div><div class="val">JNE Express</div></div>
+        </div>
+
+        <div class="kurir-card">
+          <div class="kurir-avatar">🧑</div>
+          <div>
+            <div style="font-weight:700;font-size:0.95rem">Ahmad Kurir</div>
+            <div style="color:var(--muted);font-size:0.82rem">Kurir Aktif · JNE Bandung</div>
+            <div style="color:var(--accent);font-size:0.82rem;font-weight:600;margin-top:2px">📱 0812-3456-7890</div>
+          </div>
+          <div style="margin-left:auto;text-align:center">
+            <div style="font-size:1.3rem;font-weight:800;color:var(--accent)">2.4 km</div>
+            <div style="font-size:0.75rem;color:var(--muted)">dari lokasi Anda</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="track-card">
+        <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:1.5rem">📋 Riwayat Perjalanan</h2>
+        <div class="timeline">
+          {% for item in timeline %}
+          <div class="timeline-item {% if item.done %}done{% endif %} {% if loop.index0 == stage %}current{% endif %}">
+            <div class="timeline-dot">{% if item.done %}✓{% endif %}</div>
+            <div class="timeline-content">
+              <div class="timeline-status">{{ item.icon }} {{ item.status }}</div>
+              <div class="timeline-desc">{{ item.desc }}</div>
+              {% if item.done %}<div class="timeline-time">{{ item.time }}</div>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#FFF8E1,#FFF3E0);border:1.5px solid #FFB800;border-radius:14px;padding:1.2rem;text-align:center">
+        <div style="font-size:1.5rem;margin-bottom:6px">🔔</div>
+        <div style="font-weight:700;margin-bottom:4px;font-size:0.9rem">Notifikasi Pengiriman</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:12px">Aktifkan notifikasi untuk mendapat update langsung</div>
+        <button class="btn btn-dark" style="width:100%;justify-content:center;font-size:0.85rem">Aktifkan Notifikasi</button>
+      </div>
+
+      <div style="margin-top:1rem;display:flex;gap:0.6rem">
+        <a href="/" class="btn btn-outline" style="flex:1;justify-content:center;font-size:0.85rem">🏠 Beranda</a>
+        <button onclick="location.reload()" class="btn btn-dark" style="flex:1;justify-content:center;font-size:0.85rem">🔄 Refresh</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const locations = {{ locations|tojson }};
+const stage = {{ stage }};
+
+function drawMap() {
+  const canvas = document.getElementById('mapCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  
+  ctx.clearRect(0,0,W,H);
+  
+  // Background gradient
+  const bg = ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#E8F5E9');bg.addColorStop(0.5,'#E3F2FD');bg.addColorStop(1,'#EDE7F6');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  
+  // Grid lines
+  ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  
+  // Map road features (decorative)
+  ctx.strokeStyle='rgba(200,220,200,0.5)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,120);ctx.bezierCurveTo(150,100,250,160,W,140);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,200);ctx.bezierCurveTo(200,180,400,220,W,200);ctx.stroke();
+  
+  // Convert lat/lng to canvas coords
+  const lats = locations.map(l=>l.lat), lngs = locations.map(l=>l.lng);
+  const minLat=Math.min(...lats)-0.05, maxLat=Math.max(...lats)+0.05;
+  const minLng=Math.min(...lngs)-0.05, maxLng=Math.max(...lngs)+0.05;
+  
+  function toXY(lat,lng) {
+    return {
+      x: ((lng-minLng)/(maxLng-minLng))*(W-80)+40,
+      y: H - ((lat-minLat)/(maxLat-minLat))*(H-80) - 40
+    };
+  }
+  
+  const points = locations.map(l=>toXY(l.lat,l.lng));
+  
+  // Draw route line
+  ctx.setLineDash([8,4]);
+  ctx.strokeStyle='rgba(100,150,200,0.5)';ctx.lineWidth=2;
+  ctx.beginPath();
+  points.forEach((p,i)=>{i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)});
+  ctx.stroke();ctx.setLineDash([]);
+  
+  // Draw done route
+  const donePoints = points.filter((_,i)=>locations[i].done);
+  if(donePoints.length>1) {
+    ctx.strokeStyle='#E94560';ctx.lineWidth=3;
+    ctx.beginPath();
+    donePoints.forEach((p,i)=>{i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)});
+    ctx.stroke();
+  }
+  
+  // Draw points
+  locations.forEach((loc,i)=>{
+    const p = points[i];
+    const isDone = loc.done;
+    const isCurrent = i === Math.min(stage, locations.length-1) && isDone;
+    
+    if(isCurrent) {
+      // Pulsing ring
+      ctx.beginPath();ctx.arc(p.x,p.y,20,0,Math.PI*2);
+      ctx.fillStyle='rgba(233,69,96,0.15)';ctx.fill();
+      ctx.beginPath();ctx.arc(p.x,p.y,14,0,Math.PI*2);
+      ctx.fillStyle='rgba(233,69,96,0.25)';ctx.fill();
+    }
+    
+    ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);
+    ctx.fillStyle=isDone?'#E94560':'#CBD5E1';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();
+    
+    if(isDone) {
+      ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+      ctx.fillText('✓',p.x,p.y+4);
+    }
+    
+    // Label
+    const lbl = loc.name.split(' ').slice(-2).join(' ');
+    ctx.fillStyle=isDone?'#1A1A2E':'#94A3B8';
+    ctx.font=`${isCurrent?'bold ':''}11px Plus Jakarta Sans, sans-serif`;
+    ctx.textAlign='center';
+    const labelY = p.y > H/2 ? p.y-18 : p.y+22;
+    
+    // Label bg
+    const lw = ctx.measureText(lbl).width;
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    ctx.beginPath();ctx.roundRect(p.x-lw/2-5,labelY-12,lw+10,16,4);ctx.fill();
+    ctx.fillStyle=isDone?'#E94560':'#94A3B8';
+    ctx.fillText(lbl,p.x,labelY);
+  });
+}
+
+drawMap();
+
+// Animate current position
+let tick = 0;
+const curIdx = Math.min(stage, locations.length-1);
+if(curIdx > 0) {
+  setInterval(()=>{
+    tick++;
+    const canvas = document.getElementById('mapCanvas');
+    const ctx = canvas.getContext('2d');
+    drawMap();
+    // Add blinking dot at current location
+    const lats = locations.map(l=>l.lat), lngs = locations.map(l=>l.lng);
+    const minLat=Math.min(...lats)-0.05, maxLat=Math.max(...lats)+0.05;
+    const minLng=Math.min(...lngs)-0.05, maxLng=Math.max(...lngs)+0.05;
+    const W=canvas.width,H=canvas.height;
+    function toXY(lat,lng){return{x:((lng-minLng)/(maxLng-minLng))*(W-80)+40,y:H-((lat-minLat)/(maxLat-minLat))*(H-80)-40};}
+    const p = toXY(locations[curIdx].lat,locations[curIdx].lng);
+    const r = 12 + Math.sin(tick*0.15)*4;
+    ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(233,69,96,${0.15+Math.sin(tick*0.15)*0.1})`;ctx.fill();
+  },100);
+}
+</script>
+{% endblock %}

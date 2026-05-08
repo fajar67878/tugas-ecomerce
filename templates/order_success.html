@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Pesanan Berhasil - TokoBest{% endblock %}
+{% block extra_head %}
+<style>
+.success-wrapper{max-width:680px;margin:3rem auto;padding:0 1.5rem;text-align:center}
+.success-icon{font-size:5rem;margin-bottom:1.5rem;animation:bounce 0.6s ease-out}
+@keyframes bounce{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.success-card{background:var(--white);border-radius:20px;box-shadow:var(--shadow);padding:2.5rem;margin-bottom:1.5rem}
+.success-card h1{font-size:1.8rem;font-weight:800;margin-bottom:0.5rem;color:#065F46}
+.success-card p{color:var(--muted);margin-bottom:2rem}
+.order-number{background:var(--bg);border-radius:12px;padding:1.2rem;margin-bottom:2rem;border:1.5px dashed var(--accent)}
+.order-number .label{font-size:0.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.order-number .id{font-size:1.8rem;font-weight:800;color:var(--accent);letter-spacing:2px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;text-align:left;margin-bottom:2rem}
+.detail-item{background:var(--bg);border-radius:10px;padding:1rem}
+.detail-item .label{font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.detail-item .value{font-weight:700;font-size:0.95rem}
+.order-items{text-align:left;border-top:1.5px solid var(--gray);padding-top:1.5rem;margin-top:0.5rem}
+.o-item{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--gray)}
+.o-item:last-child{border-bottom:none}
+.o-img{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.timeline-hint{background:linear-gradient(135deg,var(--primary),var(--accent2));color:#fff;border-radius:14px;padding:1.5rem;text-align:left;display:flex;align-items:center;gap:1.2rem}
+.timeline-hint .icon{font-size:2.5rem;flex-shrink:0}
+</style>
+{% endblock %}
+{% block content %}
+<div class="success-wrapper">
+  <div class="success-icon">🎉</div>
+  <div class="success-card">
+    <h1>Pesanan Berhasil!</h1>
+    <p>Terima kasih sudah berbelanja di TokoBest. Pesanan Anda sedang kami proses.</p>
+    
+    <div class="order-number">
+      <div class="label">Nomor Pesanan</div>
+      <div class="id">{{ order.id }}</div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="label">📅 Tanggal Pesan</div>
+        <div class="value">{{ order.date }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="label">🚀 Estimasi Tiba</div>
+        <div class="value">{{ order.estimated }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="label">💳 Pembayaran</div>
+        <div class="value">{{ order.payment|upper }}</div>
+      </div>
+      <div class="detail-item">
+        <div class="label">💰 Total Bayar</div>
+        <div class="value" style="color:var(--accent)">{{ format_price(order.total) }}</div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg);border-radius:10px;padding:1rem;text-align:left;margin-bottom:1.5rem">
+      <div style="font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">📍 Alamat Pengiriman</div>
+      <div style="font-weight:700">{{ order.name }}</div>
+      <div style="color:var(--muted);font-size:0.9rem">{{ order.address }}</div>
+    </div>
+
+    <div class="order-items">
+      <div style="font-weight:700;margin-bottom:0.8rem;font-size:0.9rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted)">Item Pesanan</div>
+      {% for item in order.order_items %}
+      <div class="o-item">
+        <div class="o-img" style="background:{{ item.color }}15">{{ item.image }}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:0.9rem">{{ item.name }}</div>
+          <div style="font-size:0.8rem;color:var(--muted)">× {{ item.qty }}</div>
+        </div>
+        <div style="font-weight:800;color:var(--accent);font-size:0.9rem">{{ format_price(item.subtotal) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="timeline-hint">
+    <div class="icon">🗺️</div>
+    <div>
+      <div style="font-weight:800;font-size:1rem;margin-bottom:4px">Lacak Pengiriman Real-time</div>
+      <div style="font-size:0.85rem;opacity:0.8;margin-bottom:12px">Pantau perjalanan paket Anda dari gudang sampai pintu rumah</div>
+      <a href="/track/{{ order.id }}" class="btn" style="background:rgba(255,255,255,0.15);color:#fff;border:1.5px solid rgba(255,255,255,0.4);padding:10px 20px">📍 Lacak Pesanan →</a>
+    </div>
+  </div>
+
+  <div style="margin-top:1.5rem;display:flex;gap:0.8rem;justify-content:center">
+    <a href="/" class="btn btn-outline">🛍️ Belanja Lagi</a>
+    <a href="/track/{{ order.id }}" class="btn btn-primary">📍 Lacak Paket</a>
+  </div>
+</div>
+{% endblock %}

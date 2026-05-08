@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}TokoBest{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#1A1A2E;--accent:#E94560;--accent2:#0F3460;--gold:#FFB800;--bg:#F8F9FF;--white:#fff;--gray:#F1F3F9;--text:#1A1A2E;--muted:#6B7280;--radius:14px;--shadow:0 4px 20px rgba(0,0,0,0.08)}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:var(--primary);padding:0 2rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,0.3)}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;height:64px}
+.logo{font-size:1.5rem;font-weight:800;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:0.5rem;margin-left:auto}
+.nav-links a{color:rgba(255,255,255,0.75);text-decoration:none;padding:8px 14px;border-radius:8px;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,0.1)}
+.cart-btn{background:var(--accent);color:#fff!important;padding:8px 18px!important;border-radius:10px!important;display:flex;align-items:center;gap:6px;position:relative}
+.cart-count{background:#fff;color:var(--accent);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.container{max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:0.95rem;transition:all 0.2s;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#c73850;transform:translateY(-1px);box-shadow:0 4px 15px rgba(233,69,96,0.4)}
+.btn-outline{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn-outline:hover{background:var(--accent);color:#fff}
+.btn-dark{background:var(--primary);color:#fff}
+.btn-dark:hover{background:var(--accent2);transform:translateY(-1px)}
+.badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:0.75rem;font-weight:600}
+.badge-success{background:#D1FAE5;color:#065F46}
+.badge-warning{background:#FEF3C7;color:#92400E}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--primary);color:#fff;padding:14px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;transform:translateY(100px);opacity:0;transition:all 0.3s;z-index:999;display:flex;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,0.2)}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="logo">🛍️ Toko<span>Best</span></a>
+    <div class="nav-links">
+      <a href="/">Beranda</a>
+      <a href="/cart" class="cart-btn">🛒 Keranjang <span class="cart-count">{{ cart_count }}</span></a>
+    </div>
+  </div>
+</nav>
+{% block content %}{% endblock %}
+<div class="toast" id="toast">✅ Ditambahkan ke keranjang!</div>
+<script>
+function addToCart(productId) {
+  fetch('/api/cart/add', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:productId})})
+  .then(r=>r.json()).then(d=>{
+    document.querySelectorAll('.cart-count').forEach(el=>el.textContent=d.cart_count);
+    const t=document.getElementById('toast');
+    t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+  });
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
